@@ -1,0 +1,17 @@
+{
+    "geode": "6.1.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
+    },
+    "id": "custom.reach_rate",
+    "name": "Reach Rate",
+    "version": "v1.0.0",
+    "developer": "custom",
+    "description": "Affiche en direct le % d'attempts qui atteignent ta position (données Death Tracker).",
+    "dependencies": {
+        "cvolton.level-id-api": ">=v2.0.1"
+    }
+}
