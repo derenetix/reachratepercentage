@@ -113,8 +113,6 @@ class $modify(ReachRateLayer, PlayLayer) {
         label->setString(text.c_str());
 
         auto fade = static_cast<GLubyte>(255.f * rate);
-        label->setColor({255, fade, fade});
-    }
-};
+              label->setColor({255, fade, fade});
     }
 };
