@@ -144,33 +144,33 @@ class $modify(ReachRateLayer, PlayLayer) {
         CCPoint point;
 
         if (position == "Middle") {
-            anchor = {0.5f, 0.5f};
-            point = {win.width / 2.f, win.height / 2.f};
+            anchor = CCPoint(0.5f, 0.5f);
+            point = CCPoint(win.width / 2.f, win.height / 2.f);
         }
         else if (position == "Top left") {
-            anchor = {0.f, 1.f};
-            point = {5.f, win.height - 5.f};
+            anchor = CCPoint(0.f, 1.f);
+            point = CCPoint(5.f, win.height - 5.f);
         }
         else if (position == "Top right") {
-            anchor = {1.f, 1.f};
-            point = {win.width - 5.f, win.height - 5.f};
+            anchor = CCPoint(1.f, 1.f);
+            point = CCPoint(win.width - 5.f, win.height - 5.f);
         }
         else if (position == "Bottom left") {
-            anchor = {0.f, 0.f};
-            point = {5.f, 5.f};
+            anchor = CCPoint(0.f, 0.f);
+            point = CCPoint(5.f, 5.f);
         }
         else if (position == "Bottom right") {
-            anchor = {1.f, 0.f};
-            point = {win.width - 5.f, 5.f};
+            anchor = CCPoint(1.f, 0.f);
+            point = CCPoint(win.width - 5.f, 5.f);
         }
         else {
             // À droite du pourcentage du jeu
             float width = m_percentageLabel->getScaledContentSize().width;
             float anchorX = m_percentageLabel->getAnchorPoint().x;
-            point = {
+            point = CCPoint(
                 m_percentageLabel->getPositionX() + width * (1.f - anchorX) + 6.f,
                 m_percentageLabel->getPositionY()
-            };
+            );
         }
 
         label->setAnchorPoint(anchor);
