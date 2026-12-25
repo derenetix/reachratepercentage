@@ -3,6 +3,7 @@
 #include <Geode/utils/file.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 
 using namespace geode::prelude;
@@ -12,6 +13,7 @@ class $modify(ReachRateLayer, PlayLayer) {
         int m_ends[101] = {};
         CCLabelBMFont* m_label = nullptr;
         bool m_recorded = false;
+        float m_shown = -1.f; // valeur affichée (-1 = à initialiser)
     };
 
     bool init(GJGameLevel* level, bool dontCreateObjects) {
@@ -75,20 +77,30 @@ class $modify(ReachRateLayer, PlayLayer) {
     void resetLevel() {
         PlayLayer::resetLevel();
         m_fields->m_recorded = false;
+        m_fields->m_shown = -1.f; // pas d'animation au respawn
     }
 
-    void updateProgressbar() {
-        PlayLayer::updateProgressbar();
+    void postUpdate(float dt) {
+        PlayLayer::postUpdate(dt);
+        refreshLabel(dt);
+    }
+
+    void refreshLabel(float dt) {
         if (!m_percentageLabel || !m_percentageLabel->getParent()) return;
         if (!m_level || m_level->isPlatformer()) return;
 
+        auto mod = Mod::get();
         if (!m_fields->m_label) {
-            auto label = CCLabelBMFont::create("Reach --", "bigFont.fnt");
+            auto label = CCLabelBMFont::create("", "bigFont.fnt");
             label->setScale(0.4f);
-            label->setAnchorPoint({0.f, 0.5f});
             m_percentageLabel->getParent()->addChild(label, 1000);
             m_fields->m_label = label;
         }
+        auto label = m_fields->m_label;
+
+        bool enabled = mod->getSettingValue<bool>("enabled");
+        label->setVisible(enabled);
+        if (!enabled) return;
 
         int current = std::clamp(static_cast<int>(this->getCurrentPercent()), 0, 100);
         int total = 0;
@@ -98,21 +110,70 @@ class $modify(ReachRateLayer, PlayLayer) {
             if (i >= current) reached += m_fields->m_ends[i];
         }
 
-        auto label = m_fields->m_label;
-        // Juste à droite du pourcentage du jeu
-        float width = m_percentageLabel->getScaledContentSize().width;
-        float anchorX = m_percentageLabel->getAnchorPoint().x;
-        label->setPosition({
-            m_percentageLabel->getPositionX() + width * (1.f - anchorX) + 6.f,
-            m_percentageLabel->getPositionY()
-        });
-        if (total == 0) return;
-
-        float rate = static_cast<float>(reached) / total;
-        std::string text = fmt::format("Reach {:.1f}%", rate * 100.f);
+        std::string text = "--";
+        float shown = 100.f;
+        if (total > 0) {
+            float target = 100.f * reached / total;
+            shown = m_fields->m_shown;
+            if (shown < 0.f || !mod->getSettingValue<bool>("animation")) {
+                shown = target;
+            }
+            else {
+                // Glisse progressivement vers la nouvelle valeur
+                shown += (target - shown) * (1.f - std::exp(-8.f * dt));
+                if (std::abs(target - shown) < 0.05f) shown = target;
+            }
+            m_fields->m_shown = shown;
+            text = fmt::format("{:.1f}%", shown);
+        }
+        if (mod->getSettingValue<bool>("show-name")) text = "Reach " + text;
         label->setString(text.c_str());
 
-        auto fade = static_cast<GLubyte>(255.f * rate);
-              label->setColor({255, fade, fade});
+        GLubyte fade = 255;
+        if (mod->getSettingValue<bool>("gradient")) {
+            fade = static_cast<GLubyte>(std::clamp(shown * 2.55f, 0.f, 255.f));
+        }
+        label->setColor({255, fade, fade});
+
+        placeLabel(label, mod->getSettingValue<std::string>("position"));
+    }
+
+    void placeLabel(CCLabelBMFont* label, std::string const& position) {
+        auto win = CCDirector::get()->getWinSize();
+        CCPoint anchor = {0.f, 0.5f};
+        CCPoint point;
+
+        if (position == "Middle") {
+            anchor = {0.5f, 0.5f};
+            point = {win.width / 2.f, win.height / 2.f};
+        }
+        else if (position == "Top left") {
+            anchor = {0.f, 1.f};
+            point = {5.f, win.height - 5.f};
+        }
+        else if (position == "Top right") {
+            anchor = {1.f, 1.f};
+            point = {win.width - 5.f, win.height - 5.f};
+        }
+        else if (position == "Bottom left") {
+            anchor = {0.f, 0.f};
+            point = {5.f, 5.f};
+        }
+        else if (position == "Bottom right") {
+            anchor = {1.f, 0.f};
+            point = {win.width - 5.f, 5.f};
+        }
+        else {
+            // À droite du pourcentage du jeu
+            float width = m_percentageLabel->getScaledContentSize().width;
+            float anchorX = m_percentageLabel->getAnchorPoint().x;
+            point = {
+                m_percentageLabel->getPositionX() + width * (1.f - anchorX) + 6.f,
+                m_percentageLabel->getPositionY()
+            };
+        }
+
+        label->setAnchorPoint(anchor);
+        label->setPosition(point);
     }
 };

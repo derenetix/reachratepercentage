@@ -1,9 +1,51 @@
 {
     "geode": "6.1.0",
-    "gd": { "win": "2.2091" },
+    "gd": {
+        "win": "2.2091"
+    },
     "id": "custom.reach_rate",
     "name": "Reach Rate",
-    "version": "v1.0.0",
+    "version": "v1.1.0",
     "developer": "custom",
-    "description": "Pourcentage d'attempts qui atteignent ta position."
+    "description": "Pourcentage d'attempts qui atteignent ta position.",
+    "settings": {
+        "enabled": {
+            "type": "bool",
+            "name": "Activer le mod",
+            "description": "Affiche le compteur.",
+            "default": true
+        },
+        "gradient": {
+            "type": "bool",
+            "name": "Gradient de couleur",
+            "description": "Blanc vers rouge. Sinon, toujours blanc.",
+            "default": true
+        },
+        "animation": {
+            "type": "bool",
+            "name": "Animation",
+            "description": "Le chiffre change progressivement.",
+            "default": true
+        },
+        "show-name": {
+            "type": "bool",
+            "name": "Afficher « Reach »",
+            "description": "Sinon, seulement le %.",
+            "default": true
+        },
+        "position": {
+            "type": "string",
+            "name": "Position",
+            "description": "Emplacement du compteur.",
+            "default": "Next to percent",
+            "one-of": [
+                "Next to percent",
+                "Middle",
+                "Top left",
+                "Top right",
+                "Bottom left",
+                "Bottom right"
+            ]
+        }
+    }
 }
